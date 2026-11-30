@@ -6,7 +6,7 @@ async function main() {
   try {
     process.exit(await runCli(app, process.argv.slice(2)));
   } catch (err) {
-    app.logger.error('❌ Fatal error', err);
+    app.logger.error(`❌ Fatal error', ${err}`);
     process.exit(1);
   }
 }

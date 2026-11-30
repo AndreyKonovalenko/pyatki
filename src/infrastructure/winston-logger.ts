@@ -1,21 +1,21 @@
-import winston from "winston";
-import DailyRotateFile from "winston-daily-rotate-file";
-import type { Logger } from "../models/ports";
+import winston from 'winston';
+import DailyRotateFile from 'winston-daily-rotate-file';
+import type { Logger } from '../models/ports';
 
-export class  WinstonLogger implements Logger {
+export class WinstonLogger implements Logger {
   private logger: winston.Logger;
- 
-  constructor(logDir: string){
+
+  constructor(logDir: string) {
     const rotateTransoprt = new DailyRotateFile({
-      dirname: logDir, 
-      filename:'outbound-%DATE%.log',
+      dirname: logDir,
+      filename: 'outbound-%DATE%.log',
       datePattern: 'YYYY-MM-DD',
       maxSize: '20m',
       maxFiles: '14d',
       zippedArchive: true,
     });
-  
-    rotateTransoprt.on('error', (err) => {
+
+    rotateTransoprt.on('error', err => {
       console.error('Winston rotate transport error', err);
     });
 
@@ -37,15 +37,23 @@ export class  WinstonLogger implements Logger {
         //   // Redact the entire info object (message + metadata)
         //   redact(info);
         //   return info;
-        // })(), 
+        // })(),
         winston.format.timestamp(),
-        winston.format.json()
+        winston.format.json(),
       ),
-      transports: [rotateTransoprt]
+      transports: [rotateTransoprt],
     });
   }
-  info(msg: string): void {this.logger.info(msg);}
-  warn(msg: string): void {this.logger.warn(msg);}
-  error(msg: string): void {this.logger.error(msg)}
-  debug(msg: string): void {this.logger.debug(msg)}
+  info(msg: string): void {
+    this.logger.info(msg);
+  }
+  warn(msg: string): void {
+    this.logger.warn(msg);
+  }
+  error(msg: string): void {
+    this.logger.error(msg);
+  }
+  debug(msg: string): void {
+    this.logger.debug(msg);
+  }
 }

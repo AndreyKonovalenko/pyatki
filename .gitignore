@@ -35,6 +35,7 @@ yarn-error.log*
 storage/**/*.json
 storage/**/*.cookie
 storage/**/*.session
+storage/**/*.log
 !storage/cookies/.gitkeep
 !storage/logs/.gitkeep
 !storage/cache/.gitkeep
