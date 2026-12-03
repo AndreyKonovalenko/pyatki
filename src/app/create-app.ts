@@ -24,7 +24,7 @@ export function createApp() {
   );
   const store = new ToughCookieStore(cookieFile);
   const cacheDir = path.join(process.cwd(), 'storage', 'cache');
-  const cache = new FileCacheStore(cacheDir,logger);
+  const cache = new FileCacheStore(cacheDir, logger);
 
   const http = new AxiosHttpClient(config.endpoints.baseURL, store, logger);
 
@@ -40,10 +40,10 @@ export function createApp() {
     username: config.auth.username,
     password: config.auth.password,
   });
-  const api = new ApiService(http, auth, cache, logger,{
+  const api = new ApiService(http, auth, cache, logger, {
     enabled: config.cache.enabled,
     ttlMs: config.cache.ttlMs,
-    methods: new Set(['GET'])
+    methods: new Set(['GET']),
   });
 
   // Api clients:

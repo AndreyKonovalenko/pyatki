@@ -63,7 +63,7 @@ export default {
   },
   cache: {
     enabled: process.env.CACHE_ENABLED !== 'false',
-    ttlMs: Number(process.env.CACHE_TTL_MS ?? 10*60*1000),
+    ttlMs: Number(process.env.CACHE_TTL_MS ?? 10 * 60 * 1000),
   },
   batch: {
     inputFilePath: validEnv(process.env.INPUT_FILE_PATH, 'INPUT_FILE_PATH'),
