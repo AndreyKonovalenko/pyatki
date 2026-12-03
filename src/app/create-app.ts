@@ -10,6 +10,7 @@ import { CompanyApiClient } from '../infrastructure/company-api.client';
 import { AuthApiClient } from '../infrastructure/auth-api.client';
 import { CompanyOverviewUseCase } from '../use-cases/company-overview.usecase';
 import { WinstonLogger } from '../infrastructure/winston-logger';
+import { FileCacheStore } from '../infrastructure/file-cache-store';
 
 export function createApp() {
   // Infrastructure
@@ -22,6 +23,9 @@ export function createApp() {
     'session.json',
   );
   const store = new ToughCookieStore(cookieFile);
+  const cacheDir = path.join(process.cwd(), 'storage', 'cache');
+  const cache = new FileCacheStore(cacheDir,logger);
+
   const http = new AxiosHttpClient(config.endpoints.baseURL, store, logger);
 
   // Services
@@ -36,7 +40,11 @@ export function createApp() {
     username: config.auth.username,
     password: config.auth.password,
   });
-  const api = new ApiService(http, auth);
+  const api = new ApiService(http, auth, cache, logger,{
+    enabled: config.cache.enabled,
+    ttlMs: config.cache.ttlMs,
+    methods: new Set(['GET'])
+  });
 
   // Api clients:
   const company = new CompanyApiClient(api, {
@@ -46,6 +54,6 @@ export function createApp() {
   // Use cases
   const companyOverview = new CompanyOverviewUseCase(company, logger);
 
-  return { logger, store, http, session, auth, api, companyOverview };
+  return { logger, api, companyOverview, company };
 }
 export type App = ReturnType<typeof createApp>;

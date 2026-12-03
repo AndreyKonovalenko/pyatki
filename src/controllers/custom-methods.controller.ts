@@ -70,7 +70,7 @@ async function runCompanyOverview(app: App, args: QueryArgs) {
     try {
       const data = await app.companyOverview.run(inn);
       result.push({ inn, ok: true, data });
-      app.logger.info(JSON.stringify(result, null, 2));
+      // app.logger.info(JSON.stringify(result, null, 2));
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
       app.logger.error(

@@ -24,3 +24,10 @@ export interface Logger {
   warn(msg: string): void;
   error(msg: string, err?: unknown): void;
 }
+
+export interface CacheStore {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string, ttllMs?: number): Promise<void>;
+  delete(key: string): Promise<void>;
+  clear(): Promise<void>;
+}

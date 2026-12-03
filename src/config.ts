@@ -61,6 +61,10 @@ export default {
       'GET_ENTERPRENEUR_CARD',
     ),
   },
+  cache: {
+    enabled: process.env.CACHE_ENABLED !== 'false',
+    ttlMs: Number(process.env.CACHE_TTL_MS ?? 10*60*1000),
+  },
   batch: {
     inputFilePath: validEnv(process.env.INPUT_FILE_PATH, 'INPUT_FILE_PATH'),
     outputFilePath: validEnv(process.env.OUTPUT_FILE_PATH, 'OUTPUT_FILE_PATH'),
