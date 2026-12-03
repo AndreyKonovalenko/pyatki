@@ -4,7 +4,6 @@ const innInput = document.getElementById('inn');
 const yearInput = document.getElementById('year');
 const output = document.getElementById('output');
 const runButton = form.querySelector('button[type="submit"]');
-
 const drawer = document.getElementById('form-drawer');
 const toggleBtn = document.getElementById('toggle-form');
 const hideBtn = document.getElementById('hide-form');
@@ -48,11 +47,10 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   runButton.disabled = true;
   output.textContent = '⏳ Running...';
-
   const params = new URLSearchParams({
     method: methodSelect.value,
     ...(innInput.value && { inn: innInput.value }),
-    ...(yearInput.value && { inn: yearInput.value }),
+    ...(yearInput.value && { year: yearInput.value }),
   });
 
   try {
@@ -70,7 +68,6 @@ form.addEventListener('submit', async e => {
     }
 
     output.textContent = JSON.stringify(data, null, 2);
-
     // auto-hide the drawer once a result is rendered
     // closeDrawer();
   } catch (err) {
