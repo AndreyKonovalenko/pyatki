@@ -14,7 +14,7 @@
   },
   "scripts": {
     "build": "tsc && npm run copy:public",
-    "copy:web": "node -e \"require('fs').cpSync('public', 'dist/public', { recursive: true })\"",
+    "copy:public": "node -e \"require('fs').cpSync('public', 'dist/public', { recursive: true })\"",
     "dev:cli": "tsx src/main.ts",
     "dev:server": "tsx src/server.ts",
     "balance": "tsx src/main.ts --method=check_balance",
