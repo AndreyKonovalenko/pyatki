@@ -36,9 +36,4 @@ storage/cookies/*
 storage/logs/*
 storage/cache/*
 storage/temp/*
-!storage/cookies/.gitkeep
-!storage/logs/.gitkeep
-!storage/cache/.gitkeep
-!storage/temp/.gitkeep
-
 
