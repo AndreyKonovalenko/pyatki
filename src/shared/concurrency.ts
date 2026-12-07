@@ -9,7 +9,11 @@ export async function mapWithLimit<T, R>(
   let finished = 0;
 
   return new Promise(resolve => {
-    if (items.length === 0) return resolve(results);
+    if (items.length === 0) {
+      resolve(results)
+      return;
+    }
+
     const launch = () => {
       while (active < limit && cursor < items.length) {
         const i = cursor++;

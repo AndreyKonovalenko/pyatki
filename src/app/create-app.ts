@@ -44,6 +44,9 @@ export function createApp() {
     enabled: config.cache.enabled,
     ttlMs: config.cache.ttlMs,
     methods: new Set(['GET']),
+    excludeUrls: new Set([
+      config.endpoints.check_balance
+    ])
   });
 
   // Api clients:

@@ -12,6 +12,7 @@ export interface ApiChacheConfig {
   enabled: boolean;
   ttlMs: number;
   methods: Set<'GET' | 'POST'>;
+  excludeUrls?: Set<string>;
 }
 
 export class ApiService {
@@ -24,6 +25,7 @@ export class ApiService {
       enabled: false,
       ttlMs: 0,
       methods: new Set(['GET']),
+      excludeUrls: new Set([])
     },
   ) {}
 
@@ -46,11 +48,10 @@ export class ApiService {
   ): Promise<T> {
     // 1. Auth alwas first - never serve cached data for an unauthnticated session
     await this.auth.ensureAuthenticated();
-
     // 2. Cache Lookup
     const casheKey = this.buildCacheKey(method, url, cfg);
     const shouldCache =
-      this.cacheConfig.enabled && this.cacheConfig.methods.has(method);
+      this.cacheConfig.enabled && this.cacheConfig.methods.has(method) && !this.isExcluded(url);
     if (shouldCache) {
       const cached = await this.cache.get(casheKey);
       if (cached !== null) {
@@ -99,6 +100,14 @@ export class ApiService {
       }
       throw err;
     }
+  }
+
+  private isExcluded(url:string):boolean {
+    if (!this.cacheConfig.excludeUrls) return false;
+    for (const element of this.cacheConfig.excludeUrls) {
+      if (url === element || url.includes(element)) return true;
+    }
+    return false
   }
 
   private buildCacheKey(
