@@ -27,6 +27,11 @@ export default {
     password: validEnv(process.env.PASSWORD),
     tokenName: validEnv(process.env.TOKEN_NAME),
   },
+  fa_cfg: {
+    nalog_main: validEnv(process.env.NALOG_MAIN_URL),
+    frozen_accounts: validEnv(process.env.FROZEN_ACCOUNTS_URL),
+    bik_requested: validEnv(process.env.BIK_REQUESTED),
+  },
   endpoints: {
     baseURL: validEnv(process.env.BASE_URL),
     login: validEnv(process.env.LOGIN),

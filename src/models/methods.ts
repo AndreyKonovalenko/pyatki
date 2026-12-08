@@ -20,6 +20,7 @@ export const METHODS_WITH_YEAR: readonly string[] = [
 export const CUSTOM_METHODS = {
   company_overview: 'company_overview',
   batch_overview: 'batch_overview',
+  get_frozen_accounts: 'get_frozen_accounts',
 };
 
 export const METHOD_ENDPOINTS: Record<string, string> = {

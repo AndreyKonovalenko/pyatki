@@ -10,7 +10,7 @@ export async function mapWithLimit<T, R>(
 
   return new Promise(resolve => {
     if (items.length === 0) {
-      resolve(results)
+      resolve(results);
       return;
     }
 

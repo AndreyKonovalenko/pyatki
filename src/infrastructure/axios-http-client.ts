@@ -74,6 +74,7 @@ export class AxiosHttpClient implements HttpClient {
         const status = error.response?.status ?? 0;
         const method = config?.method?.toUpperCase() ?? 'GET';
         const url = config?.url ?? '';
+        console.log(error);
         const message = error.message ?? 'Unknown error';
         this.logger.error(
           `← OUTBOUND ${status} ${method} ${url} (${duration}ms) — ${message}`,
@@ -88,6 +89,23 @@ export class AxiosHttpClient implements HttpClient {
 
   async post<T>(url: string, data?: JsonBody, cfg?: RequestConfig): Promise<T> {
     return this.call(() => this.api.post<T>(url, data, cfg));
+  }
+
+  async postForm<T>(
+    url: string,
+    data: Record<string, string>,
+    cfg?: RequestConfig,
+  ): Promise<T> {
+    const body = new URLSearchParams(data).toString();
+    return this.call(() =>
+      this.api.post<T>(url, body, {
+        ...cfg,
+        headers: {
+          ...cfg?.headers,
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+      }),
+    );
   }
 
   private async call<T>(fn: () => Promise<{ data: T }>): Promise<T> {

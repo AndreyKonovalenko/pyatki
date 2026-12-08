@@ -8,6 +8,10 @@ import {
 } from '../models/methods';
 import type { CompanyOverviewResult } from '../models/company.model';
 import {
+  FrozenAccountsClient,
+  type FrozenAccountsResult,
+} from '../infrastructure/frozen-accounts.client';
+import {
   BatchSummary,
   runCompanyOverviewBatch,
 } from '../use-cases/company-overview.batch';
@@ -24,7 +28,8 @@ export type CustomResult =
   | {
       method: string;
       summary: BatchSummary;
-    };
+    }
+  | Array<{ inn: string; ok: true; data: FrozenAccountsResult }>;
 
 export async function customMethodsController(
   app: App,
@@ -37,11 +42,12 @@ export async function customMethodsController(
         result: await runCompanyOverview(app, args),
       };
     case CUSTOM_METHODS.batch_overview:
-      await runBatch(app);
       return {
         method: CUSTOM_METHODS.batch_overview,
         summary: await runBatch(app),
       };
+    case CUSTOM_METHODS.get_frozen_accounts:
+      return await runGetFrozenAccounts(app, args);
     default:
       throw new Error(`Unknown custom method: "${args.method}"`);
   }
@@ -92,4 +98,15 @@ async function runBatch(app: App) {
     outputFilePath,
     concurrency,
   );
+}
+
+async function runGetFrozenAccounts(app: App, args: QueryArgs) {
+  const { inn } = args;
+  const inns = parseInnList(inn);
+  const results = [];
+  for (const inn of inns) {
+    const data = await app.frozenAccounts.findByInn(inn);
+    results.push({ inn, ok: true as const, data });
+  }
+  return results;
 }

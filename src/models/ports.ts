@@ -14,6 +14,11 @@ export interface RequestConfig {
 export interface HttpClient {
   get<T>(url: string, cfg?: RequestConfig): Promise<T>;
   post<T>(url: string, data?: unknown, cfg?: RequestConfig): Promise<T>;
+  postForm<T>(
+    url: string,
+    data: Record<string, string>,
+    cfg?: RequestConfig,
+  ): Promise<T>;
 }
 
 export type JsonBody = Record<string, unknown> | unknown[];

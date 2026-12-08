@@ -25,7 +25,7 @@ export class ApiService {
       enabled: false,
       ttlMs: 0,
       methods: new Set(['GET']),
-      excludeUrls: new Set([])
+      excludeUrls: new Set([]),
     },
   ) {}
 
@@ -51,7 +51,9 @@ export class ApiService {
     // 2. Cache Lookup
     const casheKey = this.buildCacheKey(method, url, cfg);
     const shouldCache =
-      this.cacheConfig.enabled && this.cacheConfig.methods.has(method) && !this.isExcluded(url);
+      this.cacheConfig.enabled &&
+      this.cacheConfig.methods.has(method) &&
+      !this.isExcluded(url);
     if (shouldCache) {
       const cached = await this.cache.get(casheKey);
       if (cached !== null) {
@@ -102,12 +104,12 @@ export class ApiService {
     }
   }
 
-  private isExcluded(url:string):boolean {
+  private isExcluded(url: string): boolean {
     if (!this.cacheConfig.excludeUrls) return false;
     for (const element of this.cacheConfig.excludeUrls) {
       if (url === element || url.includes(element)) return true;
     }
-    return false
+    return false;
   }
 
   private buildCacheKey(

@@ -11,6 +11,7 @@ import { AuthApiClient } from '../infrastructure/auth-api.client';
 import { CompanyOverviewUseCase } from '../use-cases/company-overview.usecase';
 import { WinstonLogger } from '../infrastructure/winston-logger';
 import { FileCacheStore } from '../infrastructure/file-cache-store';
+import { FrozenAccountsClient } from '../infrastructure/frozen-accounts.client';
 
 export function createApp() {
   // Infrastructure
@@ -22,11 +23,23 @@ export function createApp() {
     'cookies',
     'session.json',
   );
+  const nalogCookieFile = path.join(
+    process.cwd(),
+    'storage',
+    'cookies',
+    'nalog.json',
+  );
   const store = new ToughCookieStore(cookieFile);
+  const nalogStore = new ToughCookieStore(nalogCookieFile);
   const cacheDir = path.join(process.cwd(), 'storage', 'cache');
   const cache = new FileCacheStore(cacheDir, logger);
 
   const http = new AxiosHttpClient(config.endpoints.baseURL, store, logger);
+  const nalogHttp = new AxiosHttpClient(
+    config.fa_cfg.nalog_main,
+    nalogStore,
+    logger,
+  );
 
   // Services
   const session = new SessionService(store, logger);
@@ -44,9 +57,7 @@ export function createApp() {
     enabled: config.cache.enabled,
     ttlMs: config.cache.ttlMs,
     methods: new Set(['GET']),
-    excludeUrls: new Set([
-      config.endpoints.check_balance
-    ])
+    excludeUrls: new Set([config.endpoints.check_balance]),
   });
 
   // Api clients:
@@ -54,9 +65,21 @@ export function createApp() {
     getCard: config.endpoints.get_company_card,
   });
 
+  // Api frozenAccounts:
+  const frozenAccounts = new FrozenAccountsClient(
+    nalogHttp,
+    {
+      nalogMainURL: config.fa_cfg.nalog_main,
+      frozenAccountsURL: config.fa_cfg.frozen_accounts,
+      bikRequested: config.fa_cfg.bik_requested,
+    },
+    logger,
+    nalogStore,
+  );
+
   // Use cases
   const companyOverview = new CompanyOverviewUseCase(company, logger);
 
-  return { logger, api, companyOverview, company };
+  return { logger, api, companyOverview, company, frozenAccounts };
 }
 export type App = ReturnType<typeof createApp>;
