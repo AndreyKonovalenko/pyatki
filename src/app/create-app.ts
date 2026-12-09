@@ -12,6 +12,7 @@ import { CompanyOverviewUseCase } from '../use-cases/company-overview.usecase';
 import { WinstonLogger } from '../infrastructure/winston-logger';
 import { FileCacheStore } from '../infrastructure/file-cache-store';
 import { FrozenAccountsClient } from '../infrastructure/frozen-accounts.client';
+import { FrozenAccounstCase } from '../use-cases/frozen-accounts.usecase';
 
 export function createApp() {
   // Infrastructure
@@ -65,6 +66,7 @@ export function createApp() {
     getCard: config.endpoints.get_company_card,
   });
 
+
   // Api frozenAccounts:
   const frozenAccounts = new FrozenAccountsClient(
     nalogHttp,
@@ -79,7 +81,8 @@ export function createApp() {
 
   // Use cases
   const companyOverview = new CompanyOverviewUseCase(company, logger);
+  const frozenAccountsCase = new FrozenAccounstCase(frozenAccounts)
 
-  return { logger, api, companyOverview, company, frozenAccounts };
+  return { logger, api, companyOverview, company, frozenAccounts, frozenAccountsCase };
 }
 export type App = ReturnType<typeof createApp>;

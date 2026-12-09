@@ -8,10 +8,6 @@ import {
 } from '../models/methods';
 import type { CompanyOverviewResult } from '../models/company.model';
 import {
-  FrozenAccountsClient,
-  type FrozenAccountsResult,
-} from '../infrastructure/frozen-accounts.client';
-import {
   BatchSummary,
   runCompanyOverviewBatch,
 } from '../use-cases/company-overview.batch';
@@ -29,7 +25,9 @@ export type CustomResult =
       method: string;
       summary: BatchSummary;
     }
-  | Array<{ inn: string; ok: true; data: FrozenAccountsResult }>;
+  | Array<Record<string, {text: string}>> 
+  
+  // | Array<{ inn: string; ok: true; data: FrozenAccountsResult }>;
 
 export async function customMethodsController(
   app: App,
@@ -102,11 +100,19 @@ async function runBatch(app: App) {
 
 async function runGetFrozenAccounts(app: App, args: QueryArgs) {
   const { inn } = args;
-  const inns = parseInnList(inn);
-  const results = [];
+  const result = []
+  const inns = parseInnList(inn)
   for (const inn of inns) {
-    const data = await app.frozenAccounts.findByInn(inn);
-    results.push({ inn, ok: true as const, data });
+    try {    
+      const data = await app.frozenAccountsCase.run(inn);
+      result.push(data)
+    } catch(err) {
+      const error = err instanceof Error ? err.message: String(err);
+      app.logger.error(`❌ Error [${inn}]: ` +
+            (err instanceof Error ? err.message : String(err))
+        );
+        result.push({[inn]: {text: error}}) 
+      }
   }
-  return results;
+  return result;
 }

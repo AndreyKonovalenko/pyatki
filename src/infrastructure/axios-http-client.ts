@@ -74,7 +74,6 @@ export class AxiosHttpClient implements HttpClient {
         const status = error.response?.status ?? 0;
         const method = config?.method?.toUpperCase() ?? 'GET';
         const url = config?.url ?? '';
-        console.log(error);
         const message = error.message ?? 'Unknown error';
         this.logger.error(
           `← OUTBOUND ${status} ${method} ${url} (${duration}ms) — ${message}`,
