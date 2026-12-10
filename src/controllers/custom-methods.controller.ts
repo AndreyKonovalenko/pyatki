@@ -14,17 +14,12 @@ import {
 import config from '../config';
 
 export type CustomResult =
-  | {
-      method: string;
-      result: Array<
+  | 
+       Array<
         | { inn: string; ok: true; data: CompanyOverviewResult }
         | { inn: string; ok: false; error: string }
-      >;
-    }
-  | {
-      method: string;
-      summary: BatchSummary;
-    }
+      >   
+  | BatchSummary
   | Array<Record<string, {text: string}>> 
   
   // | Array<{ inn: string; ok: true; data: FrozenAccountsResult }>;
@@ -35,15 +30,9 @@ export async function customMethodsController(
 ): Promise<CustomResult> {
   switch (args.method) {
     case CUSTOM_METHODS.company_overview:
-      return {
-        method: CUSTOM_METHODS.company_overview,
-        result: await runCompanyOverview(app, args),
-      };
+      return await runCompanyOverview(app, args);
     case CUSTOM_METHODS.batch_overview:
-      return {
-        method: CUSTOM_METHODS.batch_overview,
-        summary: await runBatch(app),
-      };
+      return await runBatch(app)
     case CUSTOM_METHODS.get_frozen_accounts:
       return await runGetFrozenAccounts(app, args);
     default:

@@ -45,7 +45,7 @@ export function isCustomMethod(method: string): boolean {
 
 export function parseInnList(inn: string | undefined): string[] {
   return (inn ?? '')
-    .split(',')
+    .split(/[,\s]+/)
     .map(s => s.trim())
     .filter(Boolean);
 }
